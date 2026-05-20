@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Experiment 6 – DOM & Event Handling</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      height: fit-content;
+    }
+
+    h2 { text-align: center; color: #2d3a8c; margin-bottom: 4px; }
+
+    p.subtitle {
+      text-align: center; color: #666;
+      font-size: 13px; margin-top: 0; margin-bottom: 24px;
+    }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; }
+
+    input[type="text"] {
+      width: 100%; padding: 10px 12px;
+      border: 2px solid #dce0f0; border-radius: 8px;
+      font-size: 15px; box-sizing: border-box; outline: none;
+    }
+
+    input[type="text"]:focus { border-color: #2d3a8c; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 11px;
+      font-size: 13px; font-weight: 600;
+      border: none; border-radius: 8px;
+      cursor: pointer; color: white;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    .btn-heading  { background: #2d3a8c; }
+    .btn-bg       { background: #0ea5e9; }
+    .btn-font     { background: #f59e0b; }
+    .btn-toggle   { background: #8b5cf6; }
+    .btn-reset    { background: #ef4444; grid-column: span 2; }
+
+    .divider {
+      border: none; border-top: 2px dashed #dce0f0;
+      margin: 28px 0;
+    }
+    #demoArea {
+      background: #f8faff;
+      border: 2px solid #dce0f0;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: background 0.4s, font-size 0.3s;
+    }
+
+    #demoHeading {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2d3a8c;
+      margin: 0 0 10px;
+    }
+
+    #demoPara {
+      font-size: 15px;
+      color: #555;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    #hoverHint {
+      text-align: center;
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="card">
+
+  <h2>🖱️ DOM Event Handler</h2>
+  <p class="subtitle">Experiment 6 – DOM Manipulation & Event Handling</p>
+
+  <label>Type a message (changes heading on Enter):</label>
+  <input type="text" id="msgInput" placeholder="Type here and press Enter..." />
+
+  <hr class="divider" />
+
+  <label>Click buttons to change the demo area below:</label>
+  <div class="btn-grid">
+    <button class="btn btn-heading" id="btnHeading">✏️ Change Heading</button>
+    <button class="btn btn-bg"     id="btnBg">🎨 Change BG Color</button>
+    <button class="btn btn-font"   id="btnFont">🔤 Change Font Size</button>
+    <button class="btn btn-toggle" id="btnToggle">👁️ Show / Hide Para</button>
+    <button class="btn btn-reset"  id="btnReset">🔄 Reset Page</button>
+  </div>
+
+  <hr 
+  <div id="demoArea">
+    <p id="demoHeading">Hello! I am the Heading</p>
+    <p id="demoPara">This is a paragraph. You can show or hide me using the button above!</p>
+  </div>
+
+  <p id="hoverHint">👆 Hover over the demo area to see onmouseover in action</p>
+
+</div>
+
+<script>
+
+  var bgColors  = ["#f8faff", "#fff7ed", "#f0fdf4", "#fdf4ff", "#fffbeb"];
+  var bgIndex   = 0;
+  var fontSize  = 15;
+  var paraVisible = true;
+
+  document.getElementById("msgInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      var msg = document.getElementById("msgInput").value.trim();
+      if (msg !== "") {
+        document.getElementById("demoHeading").innerText = msg;
+      }
+    }
+  });
+
+  document.getElementById("msgInput").onchange = function() {
+    var msg = this.value.trim();
+    if (msg !== "") {
+      document.getElementById("demoHeading").innerText = msg;
+    }
+  };
+
+  document.getElementById("btnHeading").addEventListener("click", function() {
+    document.getElementById("demoHeading").innerText = "Heading Changed by onclick! 🎉";
+  });
+
+  document.getElementById("btnBg").addEventListener("click", function() {
+    bgIndex = (bgIndex + 1) % bgColors.length;   
+    document.getElementById("demoArea").style.background = bgColors[bgIndex];
+  });
+
+  document.getElementById("btnFont").addEventListener("click", function() {
+    fontSize += 2;
+    if (fontSize > 25) { fontSize = 13; }  
+    document.getElementById("demoPara").style.fontSize = fontSize + "px";
+  });
+
+  document.getElementById("btnToggle").addEventListener("click", function() {
+    var para = document.getElementById("demoPara");
+    if (paraVisible) {
+      para.style.display = "none";    
+      paraVisible = false;
+    } else {
+      para.style.display = "block";   
+      paraVisible = true;
+    }
+  });
+
+  document.getElementById("btnReset").addEventListener("click", function() {
+    document.getElementById("demoHeading").innerText  = "Hello! I am the Heading";
+    document.getElementById("demoPara").innerText     = "This is a paragraph. You can show or hide me using the button above!";
+    document.getElementById("demoPara").style.display = "block";
+    document.getElementById("demoPara").style.fontSize = "15px";
+    document.getElementById("demoArea").style.background = "#f8faff";
+    document.getElementById("msgInput").value = "";
+    bgIndex = 0;
+    fontSize = 15;
+    paraVisible = true;
+  });
+
+  document.getElementById("demoArea").onmouseover = function() {
+    document.getElementById("hoverHint").innerText = "🟢 onmouseover fired! Mouse is inside the box.";
+  };
+
+  document.getElementById("demoArea").onmouseout = function() {
+    document.getElementById("hoverHint").innerText = "🔴 onmouseout fired! Mouse left the box.";
+  };
+
+</script>
+
+</body>
+</html>

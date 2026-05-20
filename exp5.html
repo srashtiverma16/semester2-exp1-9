@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Experiment 5 – Employee Records</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      height: fit-content;
+    }
+
+    h2 { text-align: center; color: #2d3a8c; margin-bottom: 4px; }
+
+    p.subtitle {
+      text-align: center; color: #666;
+      font-size: 13px; margin-top: 0; margin-bottom: 24px;
+    }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; }
+
+    input, select {
+      width: 100%; padding: 10px 12px;
+      border: 2px solid #dce0f0; border-radius: 8px;
+      font-size: 15px; box-sizing: border-box;
+      outline: none; margin-bottom: 14px;
+    }
+
+    input:focus, select:focus { border-color: #2d3a8c; }
+
+    .btn {
+      width: 100%; padding: 11px;
+      font-size: 14px; font-weight: 600;
+      border: none; border-radius: 8px;
+      cursor: pointer; margin-top: 8px; color: white;
+    }
+
+    .btn-add    { background: #2d3a8c; }
+    .btn-all    { background: #0ea5e9; }
+    .btn-filter { background: #f59e0b; }
+    .btn-total  { background: #22c55e; }
+    .btn-avg    { background: #8b5cf6; }
+    .btn-dept   { background: #ef4444; }
+
+    .btn:hover { opacity: 0.88; }
+
+    .divider {
+      border: none; border-top: 2px dashed #dce0f0;
+      margin: 24px 0;
+    }
+
+    #output {
+      margin-top: 20px;
+      background: #f0f4ff;
+      border-left: 4px solid #2d3a8c;
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: none;
+    }
+
+    #output h3 { margin: 0 0 12px; color: #2d3a8c; }
+
+    .emp-card {
+      background: white;
+      border: 1px solid #dce0f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .emp-card span { font-weight: 700; color: #2d3a8c; }
+
+    .stat {
+      font-size: 15px;
+      color: #333;
+      margin: 6px 0;
+    }
+
+    .stat strong { color: #2d3a8c; }
+  </style>
+</head>
+
+<body>
+<div class="card">
+
+  <h2>🏢 Employee Records</h2>
+  <p class="subtitle">Experiment 5 – Arrays & Objects</p>
+
+  <!-- Input Form -->
+  <label>Employee Name</label>
+  <input type="text" id="empName" placeholder="e.g. Rahul Sharma" />
+
+  <label>Employee ID</label>
+  <input type="text" id="empId" placeholder="e.g. E101" />
+
+  <label>Salary (₹)</label>
+  <input type="number" id="empSalary" placeholder="e.g. 55000" />
+
+  <label>Department</label>
+  <select id="empDept">
+    <option value="">-- Select Department --</option>
+    <option>HR</option>
+    <option>IT</option>
+    <option>Finance</option>
+    <option>Marketing</option>
+    <option>Operations</option>
+  </select>
+
+  <button class="btn btn-add" onclick="addEmployee()">➕ Add Employee</button>
+
+  <hr class="divider" />
+
+  <!-- Action Buttons -->
+  <button class="btn btn-all"    onclick="showAll()">👥 Display All Employees</button>
+  <button class="btn btn-filter" onclick="filterSalary()">💰 Filter Salary > ₹50,000</button>
+  <button class="btn btn-total"  onclick="totalSalary()">🧾 Total Salary Payout</button>
+  <button class="btn btn-avg"    onclick="avgSalary()">📊 Average Salary</button>
+  <button class="btn btn-dept"   onclick="countByDept()">🏷️ Count by Department</button>
+
+  <!-- Output Area -->
+  <div id="output"></div>
+
+</div>
+
+<script>
+
+  
+  var employees = [];
+
+
+  function addEmployee() {
+    var name   = document.getElementById("empName").value.trim();
+    var id     = document.getElementById("empId").value.trim();
+    var salary = parseInt(document.getElementById("empSalary").value);
+    var dept   = document.getElementById("empDept").value;
+
+    if (!name || !id || isNaN(salary) || !dept) {
+      alert("Please fill all fields!");
+      return;
+    }
+
+    
+    var emp = {
+      name:   name,
+      id:     id,
+      salary: salary,
+      dept:   dept
+    };
+
+    
+    employees.push(emp);
+
+    alert("Employee " + name + " added! Total: " + employees.length);
+
+   
+    document.getElementById("empName").value   = "";
+    document.getElementById("empId").value     = "";
+    document.getElementById("empSalary").value = "";
+    document.getElementById("empDept").value   = "";
+  }
+
+
+
+  function showAll() {
+    if (employees.length === 0) { showOutput("No employees added yet!"); return; }
+
+    var html = "<h3>👥 All Employees (" + employees.length + ")</h3>";
+
+    for (var emp of employees) {
+      html += empCard(emp);
+    }
+
+    showOutput(html);
+  }
+
+
+ 
+  function filterSalary() {
+    var filtered = employees.filter(function(emp) {
+      return emp.salary > 50000;
+    });
+
+    if (filtered.length === 0) {
+      showOutput("<h3>💰 No employee has salary > ₹50,000</h3>");
+      return;
+    }
+
+    var html = "<h3>💰 Salary > ₹50,000 (" + filtered.length + ")</h3>";
+    for (var emp of filtered) {
+      html += empCard(emp);
+    }
+
+    showOutput(html);
+  }
+
+
+  function totalSalary() {
+    if (employees.length === 0) { showOutput("No employees added yet!"); return; }
+
+    var total = 0;
+    for (var emp of employees) {
+      total += emp.salary;
+    }
+
+    showOutput(
+      "<h3>🧾 Total Salary Payout</h3>" +
+      "<p class='stat'>Total Employees: <strong>" + employees.length + "</strong></p>" +
+      "<p class='stat'>Total Payout: <strong>₹" + total.toLocaleString() + "</strong></p>"
+    );
+  }
+
+
+
+  function avgSalary() {
+    if (employees.length === 0) { showOutput("No employees added yet!"); return; }
+
+    var total = 0;
+    for (var emp of employees) {
+      total += emp.salary;
+    }
+
+    var avg = total / employees.length;
+
+    showOutput(
+      "<h3>📊 Average Salary</h3>" +
+      "<p class='stat'>Average: <strong>₹" + avg.toLocaleString() + "</strong></p>"
+    );
+  }
+
+
+  function countByDept() {
+    if (employees.length === 0) { showOutput("No employees added yet!"); return; }
+
+    var deptCount = {};   
+
+    for (var emp of employees) {
+      if (deptCount[emp.dept]) {
+        deptCount[emp.dept]++;
+      } else {
+        deptCount[emp.dept] = 1;
+      }
+    }
+
+    var html = "<h3>🏷️ Employees by Department</h3>";
+
+    
+    for (var dept in deptCount) {
+      html += "<p class='stat'>" + dept + ": <strong>" + deptCount[dept] + " employee(s)</strong></p>";
+    }
+
+    showOutput(html);
+  }
+
+
+ 
+  function empCard(emp) {
+    return "<div class='emp-card'>" +
+      "<span>" + emp.name + "</span> &nbsp;|&nbsp; " +
+      "ID: " + emp.id + " &nbsp;|&nbsp; " +
+      "₹" + emp.salary.toLocaleString() + " &nbsp;|&nbsp; " +
+      emp.dept +
+    "</div>";
+  }
+
+  
+  function showOutput(html) {
+    var out = document.getElementById("output");
+    out.style.display = "block";
+    out.innerHTML = html;
+  }
+
+</script>
+
+</body>
+</html>

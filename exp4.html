@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Experiment 4 – Grade Calculator</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      height: fit-content;
+    }
+
+    h2 { text-align: center; color: #2d3a8c; margin-bottom: 4px; }
+
+    p.subtitle {
+      text-align: center; color: #666;
+      font-size: 13px; margin-top: 0; margin-bottom: 24px;
+    }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; }
+
+    input[type="number"] {
+      width: 100%; padding: 10px 12px;
+      border: 2px solid #dce0f0; border-radius: 8px;
+      font-size: 15px; box-sizing: border-box;
+      outline: none; transition: border 0.2s;
+    }
+
+    input[type="number"]:focus { border-color: #2d3a8c; }
+
+    #subjectInputs { margin-top: 16px; }
+    .subject-row { margin-bottom: 12px; }
+
+    button {
+      width: 100%; padding: 12px;
+      background: #2d3a8c; color: white;
+      font-size: 15px; font-weight: 600;
+      border: none; border-radius: 8px;
+      cursor: pointer; margin-top: 20px;
+    }
+
+    button:hover { background: #1e276b; }
+
+    #result {
+      display: none; margin-top: 24px;
+      background: #f0f4ff;
+      border-left: 4px solid #2d3a8c;
+      border-radius: 8px; padding: 16px 20px;
+    }
+
+    #result h3 { margin: 0 0 12px; color: #2d3a8c; }
+    #result p { margin: 6px 0; font-size: 15px; color: #333; }
+
+    .grade-badge {
+      display: inline-block; margin-top: 8px;
+      padding: 6px 16px; border-radius: 20px;
+      font-weight: 700; font-size: 16px; color: white;
+    }
+
+    .pass { background: #22c55e; }
+    .fail { background: #ef4444; }
+  </style>
+</head>
+
+<body>
+<div class="card">
+
+  <h2>📊 Grade Calculator</h2>
+  <p class="subtitle">Experiment 4 – Variables, Loops & Conditions</p>
+
+  <label for="numSubjects">How many subjects?</label>
+  <input type="number" id="numSubjects" min="1" max="10" placeholder="e.g. 5" />
+
+  <button onclick="generateInputs()">Generate Subject Fields</button>
+
+  <div id="subjectInputs"></div>
+
+  <div id="calcSection" style="display:none;">
+    <button onclick="calculateResult()">Calculate Result</button>
+  </div>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+  function generateInputs() {
+    var n = parseInt(document.getElementById("numSubjects").value);
+
+    if (isNaN(n) || n < 1) {
+      alert("Please enter a valid number of subjects!");
+      return;
+    }
+
+    var container = document.getElementById("subjectInputs");
+    container.innerHTML = "";
+
+    for (var i = 1; i <= n; i++) {
+      container.innerHTML +=
+        '<div class="subject-row">' +
+          '<label>Subject ' + i + ' Marks (out of 100)</label>' +
+          '<input type="number" id="sub' + i + '" min="0" max="100" placeholder="Enter marks" />' +
+        '</div>';
+    }
+
+    document.getElementById("calcSection").style.display = "block";
+    document.getElementById("result").style.display = "none";
+  }
+
+  function calculateResult() {
+    var n = parseInt(document.getElementById("numSubjects").value);
+    var totalMarks = 0;
+    var failed = false;
+
+    for (var i = 1; i <= n; i++) {
+      var marks = parseInt(document.getElementById("sub" + i).value);
+
+      if (isNaN(marks) || marks < 0 || marks > 100) {
+        alert("Please enter valid marks for Subject " + i);
+        return;
+      }
+
+      totalMarks += marks;
+
+      if (marks < 40) {
+        failed = true;
+      }
+    }
+
+    var average = totalMarks / n;
+
+    var grade;
+    if (average >= 90)      { grade = "A+"; }
+    else if (average >= 80) { grade = "A";  }
+    else if (average >= 70) { grade = "B";  }
+    else if (average >= 60) { grade = "C";  }
+    else if (average >= 50) { grade = "D";  }
+    else                    { grade = "F";  }
+
+    var status = failed ? "FAIL" : "PASS";
+    var badgeClass = failed ? "fail" : "pass";
+
+    var resultDiv = document.getElementById("result");
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML =
+      '<h3>📋 Result</h3>' +
+      '<p>📚 Subjects: <strong>' + n + '</strong></p>' +
+      '<p>➕ Total Marks: <strong>' + totalMarks + ' / ' + (n * 100) + '</strong></p>' +
+      '<p>📈 Average: <strong>' + average.toFixed(2) + '%</strong></p>' +
+      '<p>🎓 Grade: <strong>' + grade + '</strong></p>' +
+      '<span class="grade-badge ' + badgeClass + '">' + status + '</span>';
+  }
+</script>
+
+</body>
+</html>
