@@ -1,0 +1,18 @@
+import React, { usestate } from "react"; const App = () => {
+const [count, setCount] = useState(0);
+
+const handleIncrement = () => setCount(count + 1); const handleDecrement = () => setCount(count - l); const handleReset = () => setCount(0);
+const btnstyle = ( padding: "8px 20px", margin: "0 5px", cursor: "pointer", color: "white", border: "none", borderRadius: "6px",
+return (
+<div style=(( textAlign: "center", marginTop: "80px", fontFamily: "Arial" }}>
+ 
+<h1 style=(( color: "#4a00e0" }}>Counter App</h l >
+
+<h2 style=(( fontsize: "60px", color: count > 0 ? "green" : count < 0 ? "red" : "#333" }}> (count}
+</h2>
+<div>
+ibution style={( ...btnSty1e, backgroundColor: "#4a00e0" }} onClick=(hand1eIncrement}M Increments/button>
+<button style=(( ...btnSty1e, backgroundColor: "#e03d00" }} onClick={hand1eDecrement}>- Decrement</button>
+<button style=(( ...btnSty1e, backgroundColor: "#555" }} onC1ick=(hand1eReset}>O Reset</button>
+</div>
+</div>
